@@ -811,10 +811,17 @@ export default class PDFPage {
     return redactTextInPage(this, query);
   }
 
-  /** 原位替换文本（用 Helvetica 重绘）。 */
-  async replaceText(query: string, replacement: string): Promise<number> {
+  /**
+   * 原位替换文本。替换文本若含标准字体不支持的字符（如中文），
+   * 需通过 options.font 传入已嵌入的对应字体。
+   */
+  async replaceText(
+    query: string,
+    replacement: string,
+    options: { font?: unknown; size?: number } = {},
+  ): Promise<number> {
     const { replaceTextInPage } = require('src/api/text_extraction');
-    return replaceTextInPage(this, query, replacement);
+    return replaceTextInPage(this, query, replacement, options);
   }
 
   getPosition(): { x: number; y: number } {

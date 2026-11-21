@@ -158,8 +158,7 @@ export default class PDFDocument {
     assertIs(throwOnInvalidObject, 'throwOnInvalidObject', ['boolean']);
     assertIs(lenient, 'lenient', ['boolean']);
 
-    const bytes = toUint8Array(pdf);
-    const lastStartXref = findLastStartXref(bytes);
+    let bytes = toUint8Array(pdf);
     const warnings: string[] = [];
     const originalWarn = console.warn;
     if (lenient) {
@@ -170,14 +169,33 @@ export default class PDFDocument {
         bytes[3] !== 0x46
       ) {
         warnings.push('missing %PDF header');
+        const header = asciiBytes('%PDF-1.7\n');
+        const fixed = new Uint8Array(header.length + bytes.length);
+        fixed.set(header, 0);
+        fixed.set(bytes, header.length);
+        bytes = fixed;
       }
-      if (lastStartXref === undefined) warnings.push('missing startxref');
-    }
-    if (lenient) {
+      if (findLastStartXref(bytes) === undefined) warnings.push('missing startxref');
       console.warn = (...args: any[]) => {
         warnings.push(args.map(String).join(' '));
       };
     }
+    const lastStartXref = findLastStartXref(bytes);
+
+    // lenient 下对尾部截断做有限恢复：丢掉最后一个不完整对象再解析。
+    const truncateToLastCompleteObject = (input: Uint8Array): Uint8Array | undefined => {
+      const marker = asciiBytes('endobj');
+      let last = -1;
+      for (let i = 0; i + marker.length <= input.length; i++) {
+        let match = true;
+        for (let j = 0; j < marker.length; j++) {
+          if (input[i + j] !== marker[j]) { match = false; break; }
+        }
+        if (match) last = i + marker.length;
+      }
+      if (last <= 0 || last >= input.length) return undefined;
+      return input.slice(0, last);
+    };
 
     try {
       let context;
@@ -195,12 +213,33 @@ export default class PDFDocument {
             (error as Error).message
           }); retrying with fast lenient parser`,
         );
-        context = await PDFParser.forBytesWithOptions(
-          bytes,
-          ParseSpeeds.Fastest,
-          false,
-          true,
-        ).parseDocument();
+        try {
+          context = await PDFParser.forBytesWithOptions(
+            bytes,
+            ParseSpeeds.Fastest,
+            false,
+            true,
+          ).parseDocument();
+        } catch (fastError) {
+          let recovered: Uint8Array | undefined = bytes;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            recovered = truncateToLastCompleteObject(recovered!);
+            if (!recovered) break;
+            try {
+              context = await PDFParser.forBytesWithOptions(
+                recovered,
+                ParseSpeeds.Fastest,
+                false,
+                true,
+              ).parseDocument();
+              warnings.push(`recovered truncated file at ${recovered.length} bytes`);
+              break;
+            } catch (_) {
+              // 继续向上回退一个完整对象
+            }
+          }
+          if (!context) throw fastError;
+        }
       }
 
       const doc = new PDFDocument(

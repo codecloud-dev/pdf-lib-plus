@@ -8,6 +8,17 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 1.19.4 - 2026-11-21
+
+### 修复
+
+- **`lenient` 加载缺 `%PDF` 头的文档不再抛错**：先补标准头再解析，并把
+  `missing %PDF header` 记入 `warnings`。
+- **`lenient` 加载尾部截断的文档可恢复**：严格与快速解析都失败时，按最后一个
+  完整的 `endobj` 逐层回退重试，成功后记录 `recovered truncated file`。
+- **`replaceText` 支持字体选项**：`page.replaceText(q, r, { font, size })` 可传入
+  已嵌入字体，替换中文等非 WinAnsi 字符不再受默认 Helvetica 限制。
+
 ## 1.19.3 - 2026-11-21
 
 ### 变更
