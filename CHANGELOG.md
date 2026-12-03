@@ -8,6 +8,12 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 1.19.5 - 2026-12-03
+
+### 修复
+
+- `numberToString()` 对负指数形式的极小数字（如 `1e-7`）此前用浮点乘除还原，会写出 `0.00000009999999999999999` 这类精度污染值到 PDF 内容流；现改为十进制字符串移位展开。正数大指数沿用既有序列化口径不变。
+
 ## 1.19.4 - 2026-11-21
 
 ### 修复
