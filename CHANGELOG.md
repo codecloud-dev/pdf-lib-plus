@@ -8,6 +8,28 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 1.20.0 - 2026-12-06
+
+按维护计划收口文档与发布配置，**运行时代码相对 1.19.5 无变化**。
+
+### 文档与核验
+
+- `SECURITY.md` 新增「已承接的上游遗留问题与修复状态」，按解析／解码边界、
+  长期未合并 PR、表单与对象生命周期分组列出修复状态与测试依据；未分配 CVE
+  编号，未逐条向上游复核的事项如实标注。
+- 补齐 `docs/MIGRATION.md`（1.19.5 → 1.20.0）与 `docs/RELIABILITY.md`
+  （含 1.19.1／1.19.4／1.19.5 修复），`ROADMAP.md` 同步版本与已落地项。
+- 核验三项已发布修复的回归测试：`lenient` 缺头／截断恢复、`replaceText` 字体选项、
+  `numberToString` 负指数精度；测试 import 均指向 `src/` 入口。
+- 核验 npm 发布配置：包名 `@codecloud-dev/pdf-lib-plus`，`publish.yml` 状态为
+  active 且 `ENABLE_NPM_PUBLISH=true`，`id-token: write` 与
+  `npm publish --provenance --access public` 均已配置。本版未发包。
+
+### 验证
+
+`yarn typecheck`、`yarn test`（74 suites / 683 tests）、`npm pack --dry-run`
+（目标目录子 shell，1014 文件 / 1.6 MB tarball）真跑通过，退出码均为 0。
+
 ## 1.19.5 - 2026-12-03
 
 ### 修复
@@ -39,7 +61,7 @@ were reported upstream but never fixed in a release.
 
 ### 变更
 
-- 发布工作流改用 CI 凭据认证并保留 OIDC provenance；包功能无变化。
+- 本 fork 首次接入 OIDC provenance 发布：`id-token: write` + `npm publish --provenance --access public`；仅发布链路变更，包功能无变化。
 
 ## 1.19.1 - 2026-11-21
 

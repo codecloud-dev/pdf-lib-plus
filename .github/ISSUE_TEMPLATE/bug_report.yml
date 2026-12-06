@@ -1,0 +1,51 @@
+name: "🐛 问题报告"
+description: "报告解析、解码或文本替换上的错误行为"
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        安全漏洞（恶意 PDF 导致的越界 / DoS 等）请**不要**在这里贴 PoC，改走 [SECURITY.md](../../blob/HEAD/SECURITY.md) 的私密渠道。
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      placeholder: 例如 @codecloud-dev/pdf-lib-plus@1.19.5
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: 最小可复现输入
+      description: 尽量附最小 PDF 或构造片段；含敏感信息的样本请先脱敏
+    validations:
+      required: false
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 期望行为与实际行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 加载 …
+        2. 调用 …
+        3. 看到 …
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      placeholder: Node 版本 / 打包器 / 浏览器版本
+    validations:
+      required: false

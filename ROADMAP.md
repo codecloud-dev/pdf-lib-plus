@@ -1,22 +1,21 @@
 # pdf-lib-plus 功能路标
 
-> 来源：2026-11-20 用户提供的豆包讨论《为产品规划联网功能与新体验》。
-> 原则：**不追着别人已有的加密 / PDF-A / 数字签名打消耗战**，把我们已经独有的
+> 原则：**不追着别人已有的加密 / PDF-A / 数字签名打消耗战**，把本分支独有的
 > 文本提取 / 内容流解析能力变成别人没有的体验。每个能力都配 `examples/` 下
 > 可直接 `node` 运行的复现用例，禁止只改 README 冒充完成。
 
 ## 竞争格局（核实结论）
 
-| 能力 | cantoo | libpdf (Documenso) | pdf-lib-plus 1.18.4 |
+| 能力 | cantoo | libpdf (Documenso) | pdf-lib-plus 1.20.0 |
 | --- | --- | --- | --- |
-| 增量保存 | ✅ | ✅ | ❌（本轮补上） |
+| 增量保存 | ✅ | ✅ | ✅ |
 | 加密 / PDF-A | ✅ | ✅ | ❌ |
 | 数字签名 | ❌ | ✅ PAdES B-LTA | ❌ |
 | 文本提取 / 内容流解析 | ❌ | ✅（带坐标） | ✅ |
 
 加密、PDF-A、签名已经被两家吃透；**文本提取和本地处理**才是缝。
 
-## 本轮已落地（1.19.0）
+## 已落地（1.19.0）
 
 | 优先级 | 能力 | 状态 | 入口 |
 | --- | --- | --- | --- |
@@ -25,10 +24,20 @@
 | 护城河 | 带坐标文本层 | ✅ | `page.extractTextRuns()` → `{ text, x, y, width, height, font, fontSize }` |
 | 护城河 | 文本搜索 | ✅ | `page.searchText(query)` → 可画框矩形 |
 | 护城河 | 真脱敏 | ✅ | `page.redactText(query)`：删字形 + 黑色覆盖框 + 物理删除旧流；覆盖 Form XObject（调用方仍应自行清元数据） |
-| 护城河 | 原位文本替换 | ✅ | `await page.replaceText(query, replacement)` |
+| 护城河 | 原位文本替换 | ✅ | `await page.replaceText(query, replacement, { font, size })` |
 | 信任 | 体积治理 | ✅（图片层） | 相同图片字节复用同一 XObject ref，避免重复嵌入 |
 | 信任 | 增量保存 | ✅ | `doc.save({ incremental: true })`：保留原文件字节，只追加改动对象 + xref |
 | 体验 | 浏览器 playground | ✅ | `apps/web/playground.html`，本地处理不上传 |
+
+## 后续维护（1.19.1 → 1.20.0，已落地）
+
+| 版本 | 内容 | 状态 | 依据 |
+| --- | --- | --- | --- |
+| 1.19.1 | 脱敏字节级清理 + Form XObject 有界递归 | ✅ | `tests/api/redaction-leak.spec.ts` |
+| 1.19.3 | `exports` 条件顺序修正 + 发布包排除 `*.map` | ✅ | `CHANGELOG.md` |
+| 1.19.4 | `lenient` 缺头／截断恢复 + `replaceText` 字体选项 | ✅ | `tests/api/distribution-and-lenient.spec.ts` |
+| 1.19.5 | `numberToString` 负指数精度 | ✅ | `tests/utils/numberToString.spec.ts` |
+| 1.20.0 | 安全／迁移／可靠性文档收口 + 发布配置核验 | ✅（文档与配置） | `SECURITY.md`、`docs/`、`CHANGELOG.md` |
 
 ## 后续（未宣称完成）
 

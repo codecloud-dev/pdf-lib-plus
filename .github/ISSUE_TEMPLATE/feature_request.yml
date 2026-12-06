@@ -1,0 +1,44 @@
+name: "💡 功能建议"
+description: "提议新能力；需说明与 pdf-lib 公开 API 的兼容取舍"
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本 fork 保持 pdf-lib 的公开 API 与 MIT 许可。破坏兼容性的提议请直接说明取舍，不要默认可以改。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 目前什么 PDF 场景下做不到？
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望的方案
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: compat
+    attributes:
+      label: 兼容性
+      options:
+        - label: 保持现有公开 API 不变
+          required: false
+        - label: 需要新增 API（可灰度）
+          required: false
+        - label: 需要破坏性改动，愿在 CHANGELOG 标 BREAKING
+          required: false
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: 确认
+      options:
+        - label: 我已搜索并确认没有重复的功能建议
+          required: true
