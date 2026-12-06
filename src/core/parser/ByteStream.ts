@@ -64,6 +64,10 @@ class ByteStream {
     return this.idx;
   }
 
+  getLength(): number {
+    return this.length;
+  }
+
   slice(start: number, end: number): Uint8Array {
     return this.bytes.slice(start, end);
   }

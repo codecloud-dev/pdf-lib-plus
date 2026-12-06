@@ -9,6 +9,7 @@ import {
   PDFHexString,
   PDFName,
   PDFPage,
+  PDFRef,
   Duplex,
   NonFullScreenPageMode,
   PrintScaling,
@@ -211,6 +212,20 @@ describe(`PDFDocument`, () => {
     it(`returns 0 for brand new documents`, async () => {
       const newDoc = await PDFDocument.create();
       expect(newDoc.getPageCount()).toBe(0);
+    });
+  });
+
+  describe(`getPages() method`, () => {
+    it(`does not stack overflow when the page tree has a /Kids cycle`, async () => {
+      const pdfDoc = await PDFDocument.create();
+      const pages = pdfDoc.catalog.Pages();
+      const pagesRef = pdfDoc.catalog.get(PDFName.of('Pages')) as PDFRef;
+
+      // Malicious document: the root page tree lists itself as a kid.
+      pages.pushTreeNode(pagesRef);
+
+      expect(() => pdfDoc.getPages()).not.toThrow();
+      expect(pdfDoc.getPages()).toEqual([]);
     });
   });
 

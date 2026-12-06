@@ -119,6 +119,60 @@ describe(`PDFPageTree`, () => {
     expect(visitations).toEqual([lvl3Tree1, lvl2Tree1, lvl1Tree1]);
   });
 
+  it(`terminates traversal when /Kids contains a self-reference`, () => {
+    const { pageTree, pageLeaf } = pageUtils();
+
+    const [rootRef, root] = pageTree();
+    const [leafRef, leaf] = pageLeaf(rootRef);
+    pushLeafNodes(root, leafRef);
+
+    // Malicious PDF: the root page tree lists itself as one of its kids.
+    root.pushTreeNode(rootRef);
+
+    const visitations: TreeNode[] = [];
+    expect(() =>
+      root.traverse((node) => {
+        visitations.push(node);
+      }),
+    ).not.toThrow();
+    expect(visitations).toEqual([leaf, root]);
+  });
+
+  it(`terminates traversal when /Kids contains a mutual cycle`, () => {
+    const { pageTree } = pageUtils();
+
+    const [treeARef, treeA] = pageTree();
+    const [treeBRef, treeB] = pageTree(treeARef);
+    pushTreeNodes(treeA, treeBRef);
+    // Malicious PDF: B lists A as its kid, forming a cycle A -> B -> A.
+    pushTreeNodes(treeB, treeARef);
+
+    const visitations: TreeNode[] = [];
+    expect(() =>
+      treeA.traverse((node) => {
+        visitations.push(node);
+      }),
+    ).not.toThrow();
+    expect(visitations).toEqual([treeA, treeB]);
+  });
+
+  it(`terminates ascent when /Parent contains a cycle`, () => {
+    const { pageTree } = pageUtils();
+
+    const [treeARef, treeA] = pageTree();
+    const [treeBRef, treeB] = pageTree(treeARef);
+    // Malicious PDF: A's parent is B while B's parent is A.
+    treeA.set(PDFName.of('Parent'), treeBRef);
+
+    const visitations: PDFPageTree[] = [];
+    expect(() =>
+      treeA.ascend((node) => {
+        visitations.push(node);
+      }),
+    ).not.toThrow();
+    expect(visitations).toEqual([treeA, treeB]);
+  });
+
   it(`can perform a Post-Order traversal`, () => {
     const { pageTree, pageLeaf } = pageUtils();
 

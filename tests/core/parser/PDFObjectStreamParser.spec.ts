@@ -139,6 +139,58 @@ describe(`PDFObjectStreamParser`, () => {
     ).rejects.toThrow();
   });
 
+  const bytesFromString = (text: string) => {
+    const bytes = new Uint8Array(text.length);
+    for (let idx = 0; idx < text.length; idx++) {
+      bytes[idx] = text.charCodeAt(idx);
+    }
+    return bytes;
+  };
+
+  const tinyStream = (overrides: { [key: string]: number } = {}) => {
+    const context = PDFContext.create();
+    const dict = context.obj({ N: 1, First: 4, ...overrides });
+    return PDFRawStream.of(dict, bytesFromString('1 0\n<< /Type /Font >>\n'));
+  };
+
+  it(`rejects non-finite, negative or fractional /N values`, () => {
+    for (const N of [Infinity, NaN, -1, 1.5]) {
+      const stream = tinyStream({ N });
+      expect(() => PDFObjectStreamParser.forStream(stream)).toThrow(
+        'Invalid PDF object stream',
+      );
+    }
+  });
+
+  it(`rejects an /N larger than the stream header can contain`, () => {
+    const stream = tinyStream({ N: 1000000000 });
+    expect(() => PDFObjectStreamParser.forStream(stream)).toThrow(
+      /\/N.*exceeds/,
+    );
+  });
+
+  it(`rejects non-finite, negative or out-of-range /First values`, () => {
+    for (const First of [Infinity, NaN, -1, 1.5, 1000000000]) {
+      const stream = tinyStream({ First });
+      expect(() => PDFObjectStreamParser.forStream(stream)).toThrow(
+        'Invalid PDF object stream',
+      );
+    }
+  });
+
+  it(`rejects object offsets that point outside the stream`, async () => {
+    const context = PDFContext.create();
+    const dict = context.obj({ N: 1, First: 9 });
+    const stream = PDFRawStream.of(
+      dict,
+      bytesFromString('1 999999\n<< /Type /Font >>\n'),
+    );
+
+    await expect(
+      PDFObjectStreamParser.forStream(stream).parseIntoContext(),
+    ).rejects.toThrow(/offset.*exceeds/);
+  });
+
   it(`prevents reparsing`, async () => {
     const context = PDFContext.create();
     const dict = context.obj({

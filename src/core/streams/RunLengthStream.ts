@@ -6,6 +6,7 @@
  * under the Apache 2.0 open source license.
  */
 
+import { DecompressionBombError } from 'src/core/errors';
 import DecodeStream from 'src/core/streams/DecodeStream';
 import { StreamType } from 'src/core/streams/Stream';
 
@@ -30,10 +31,21 @@ class RunLengthStream extends DecodeStream {
 
     let buffer;
     let bufferLength = this.bufferLength;
-    let n = repeatHeader[0];
+    const header = repeatHeader[0];
+    let n = header;
+    // Check the cumulative size before expanding a block. A stream made of
+    // many small runs must not be able to accumulate past the global cap.
+    const additional = header < 128 ? header + 1 : 257 - header + 1;
+    const projectedLength = bufferLength + additional;
+    if (projectedLength > DecodeStream.maxBufferLength) {
+      throw new DecompressionBombError(
+        projectedLength,
+        DecodeStream.maxBufferLength,
+      );
+    }
+    buffer = this.ensureBuffer(projectedLength);
     if (n < 128) {
       // copy n bytes
-      buffer = this.ensureBuffer(bufferLength + n + 1);
       buffer[bufferLength++] = repeatHeader[1];
       if (n > 0) {
         const source = this.stream.getBytes(n);
@@ -43,7 +55,6 @@ class RunLengthStream extends DecodeStream {
     } else {
       n = 257 - n;
       const b = repeatHeader[1];
-      buffer = this.ensureBuffer(bufferLength + n + 1);
       for (let i = 0; i < n; i++) {
         buffer[bufferLength++] = b;
       }

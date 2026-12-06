@@ -192,6 +192,24 @@ export class PDFStreamParsingError extends PDFParsingError {
   }
 }
 
+/** An object stream declares header values that point outside its bytes. */
+export class InvalidObjectStreamError extends Error {
+  constructor(details: string) {
+    const msg = `Invalid PDF object stream: ${details}`;
+    super(msg);
+  }
+}
+
+/** A compressed stream expands beyond the allowed decode-buffer size. */
+export class DecompressionBombError extends Error {
+  constructor(requested: number, maximum: number) {
+    const msg =
+      `Decoded stream is too large (requested ${requested} bytes, ` +
+      `maximum is ${maximum})`;
+    super(msg);
+  }
+}
+
 export class UnbalancedParenthesisError extends PDFParsingError {
   constructor(pos: Position) {
     const msg = `Failed to parse PDF literal string due to unbalanced parenthesis`;

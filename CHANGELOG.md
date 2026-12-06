@@ -8,6 +8,23 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 未发布 - 三处可复现漏洞的真实修复（版本号不变）
+
+此前以"缓解/升级"名义记账的三处问题已实跑复现并真正修复，新增 9 条回归测试：
+
+- **页树环导致栈溢出**：`PDFPageTree.traverse()` / `ascend()` 增加基于对象身份的
+  `visited` 集合，`/Kids` 自引用、互引用及 `/Parent` 环均跳过重复节点；
+  `PDFDocument.computePages()` 端到端不再栈溢出。
+- **对象流越界**：`PDFObjectStreamParser` 构造时校验 `/N` 与 `/First` 为有限非负整数
+  且不超出解码后流长度（`/N` 另受 `/First` 条目容量约束），逐项校验 offset 落在
+  流范围内，越界抛 `InvalidObjectStreamError`。
+- **RunLength 解压炸弹**：`DecodeStream.maxBufferLength` 默认由 1 GiB 降至 64 MiB
+  （仍可配置），扩容倍增不再越过上限；`RunLengthStream.readBlock()` 对每个块的
+  累积输出显式检查，抛 `DecompressionBombError`，分片无法绕过。
+
+验证：`yarn test`（74 suites / 692 tests）、`yarn typecheck`、`yarn build` 全绿。
+9 条新增测试在修复前全部失败（栈溢出或错误类型不匹配），修复后全部通过。
+
 ## 1.20.0 - 2026-12-06
 
 按维护计划收口文档与发布配置，**运行时代码相对 1.19.5 无变化**。

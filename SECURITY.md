@@ -26,7 +26,7 @@
 | PDF 日期解析正则回溯（ReDoS） | #1773 | 已修复：线性解析器 + 长度上限 | `src/utils/strings.ts`；`tests/utils/parseDate.spec.ts` |
 | JPEG marker 扫描越界读与死循环 | #1778 | 已修复：逐次边界检查、拒绝长度 < 2、尊重 `byteOffset` / `byteLength` | `src/core/embedders/JpegEmbedder.ts`；`tests/core/embedders/JpegEmbedderBounds.spec.ts` |
 | xref 流 `/W` 字段宽度未校验 | 未记录上游编号 | 已修复：使用前校验宽度 | `src/core/parser/PDFXRefStreamParser.ts`；无独立回归测试 |
-| 解码流缓冲无上限增长（解压炸弹） | 未记录上游编号 | 已缓解：默认 1 GiB 上限 | `src/core/streams/DecodeStream.ts`；无独立回归测试 |
+| 解码流缓冲无上限增长（解压炸弹） | 未记录上游编号 | 已修复：默认 64 MiB 上限 + 逐块累积检查 | `src/core/streams/DecodeStream.ts`、`src/core/streams/RunLengthStream.ts`；`tests/core/streams/RunLengthStream.spec.ts` |
 
 ### 长期未合并 PR 中的真实缺陷
 

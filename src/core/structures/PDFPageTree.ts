@@ -149,19 +149,40 @@ class PDFPageTree extends PDFDict {
     throw new CorruptPageTreeError(targetIndex, 'removeLeafNode');
   }
 
-  ascend(visitor: (node: PDFPageTree) => any): void {
+  /**
+   * Walk up the `/Parent` chain. A malformed document can point a node back
+   * at itself (or form a longer cycle), so keep a per-walk set of visited
+   * nodes and stop as soon as a node is seen a second time.
+   */
+  ascend(
+    visitor: (node: PDFPageTree) => any,
+    visited = new Set<PDFPageTree>(),
+  ): void {
+    if (visited.has(this)) return;
+    visited.add(this);
     visitor(this);
     const Parent = this.Parent();
-    if (Parent) Parent.ascend(visitor);
+    if (Parent) Parent.ascend(visitor, visited);
   }
 
-  /** Performs a Post-Order traversal of this page tree */
-  traverse(visitor: (node: TreeNode, ref: PDFRef) => any): void {
+  /**
+   * Performs a Post-Order traversal of this page tree. The visited set is
+   * shared across the whole walk so that a `/Kids` cycle is skipped instead
+   * of causing unbounded recursion (and a stack overflow).
+   */
+  traverse(
+    visitor: (node: TreeNode, ref: PDFRef) => any,
+    visited = new Set<TreeNode>(),
+  ): void {
+    if (visited.has(this)) return;
+    visited.add(this);
     const Kids = this.Kids();
     for (let idx = 0, len = Kids.size(); idx < len; idx++) {
       const kidRef = Kids.get(idx) as PDFRef;
       const kid = this.context.lookup(kidRef) as TreeNode;
-      if (kid instanceof PDFPageTree) kid.traverse(visitor);
+      if (kid instanceof PDFPageTree && !visited.has(kid)) {
+        kid.traverse(visitor, visited);
+      }
       visitor(kid, kidRef);
     }
   }

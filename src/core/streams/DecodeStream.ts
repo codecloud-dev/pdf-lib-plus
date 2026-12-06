@@ -1,4 +1,7 @@
-import { MethodNotImplementedError } from 'src/core/errors';
+import {
+  DecompressionBombError,
+  MethodNotImplementedError,
+} from 'src/core/errors';
 import Stream, { StreamType } from 'src/core/streams/Stream';
 
 /*
@@ -23,7 +26,7 @@ class DecodeStream implements StreamType {
   // allocate. This protects against "decompression bomb" payloads, in which a
   // small, highly compressible stream (flate and LZW can each exceed a 1000:1
   // expansion ratio) is used to exhaust the process' memory.
-  static maxBufferLength = 1024 * 1024 * 1024; // 1 GiB
+  static maxBufferLength = 64 * 1024 * 1024; // 64 MiB (configurable)
 
   protected bufferLength: number;
   protected buffer: Uint8Array;
@@ -155,10 +158,7 @@ class DecodeStream implements StreamType {
     // Guard against "decompression bombs": a small, highly compressible stream
     // can expand into a huge amount of data and exhaust the process' memory.
     if (requested > DecodeStream.maxBufferLength) {
-      throw new Error(
-        `Decoded stream is too large (requested ${requested} bytes, ` +
-          `maximum is ${DecodeStream.maxBufferLength})`,
-      );
+      throw new DecompressionBombError(requested, DecodeStream.maxBufferLength);
     }
     const buffer = this.buffer;
     if (requested <= buffer.byteLength) {
@@ -167,6 +167,10 @@ class DecodeStream implements StreamType {
     let size = this.minBufferLength;
     while (size < requested) {
       size *= 2;
+    }
+    // Never allocate more than the cap just because doubling overshot it.
+    if (size > DecodeStream.maxBufferLength) {
+      size = DecodeStream.maxBufferLength;
     }
     const buffer2 = new Uint8Array(size);
     buffer2.set(buffer);
