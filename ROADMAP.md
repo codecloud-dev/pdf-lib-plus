@@ -6,7 +6,7 @@
 
 ## 竞争格局（核实结论）
 
-| 能力 | cantoo | libpdf (Documenso) | pdf-lib-plus 1.20.0 |
+| 能力 | cantoo | libpdf (Documenso) | pdf-lib-plus 1.20.1 |
 | --- | --- | --- | --- |
 | 增量保存 | ✅ | ✅ | ✅ |
 | 加密 / PDF-A | ✅ | ✅ | ❌ |
@@ -38,12 +38,13 @@
 | 1.19.4 | `lenient` 缺头／截断恢复 + `replaceText` 字体选项 | ✅ | `tests/api/distribution-and-lenient.spec.ts` |
 | 1.19.5 | `numberToString` 负指数精度 | ✅ | `tests/utils/numberToString.spec.ts` |
 | 1.20.0 | 安全／迁移／可靠性文档收口 + 发布配置核验 | ✅（文档与配置） | `SECURITY.md`、`docs/`、`CHANGELOG.md` |
+| 1.20.1 | 三处已复现漏洞纳入版本 + 连续增量保存链回归 | ✅ | `CHANGELOG.md`、`tests/api/incremental-chain.spec.ts` |
 
 ## 后续（未宣称完成）
 
 - 资源按内容 hash 全局去重（跨字典/流，不只是图片 API 层）。
 - 旋转文本 / CID 无 ToUnicode 字体的精确坐标还原。
-- 增量保存对多次连续增量与签名更新链的互操作测试。
+- 增量保存对签名更新链的互操作测试（连续两次增量保存已由 1.20.1 覆盖）。
 - 加密 / PDF-A / 数字签名：竞争格局已饱和，暂不投入。
 
 ## 运行复现

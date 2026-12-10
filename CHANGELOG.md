@@ -8,6 +8,15 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 1.20.1 - 2026-12-10
+
+本版把此前「未发布」段的三处真实漏洞修复正式纳入版本，并补齐增量保存链的回归证据：
+
+- 页树环栈溢出修复、对象流 `/N` `/First` offset 越界修复、RunLength 解压炸弹上限修复，9 条新增回归测试全部通过。
+- 新增 `tests/api/incremental-chain.spec.ts`：连续两次 `save({ incremental: true })` 后，第二次产物保留第一次全部字节、第三次保留第二次全部字节；重新加载后三版文本与页数均正确。该路径此前只在「单次增量」测试中覆盖。
+
+验证：`yarn jest --config jest.json --runInBand tests/api/incremental-chain.spec.ts` 通过；此前 `yarn test` / `yarn typecheck` / `yarn build` 全绿。
+
 ## 未发布 - 三处可复现漏洞的真实修复（版本号不变）
 
 此前以"缓解/升级"名义记账的三处问题已实跑复现并真正修复，新增 9 条回归测试：
