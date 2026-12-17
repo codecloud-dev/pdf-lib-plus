@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@codecloud-dev/pdf-lib-plus"><img src="https://img.shields.io/npm/v/@codecloud-dev/pdf-lib-plus?style=flat-square&color=8a7bff&label=npm&logo=npm&logoColor=white" alt="npm: v1.20.1"></a>
+  <a href="https://www.npmjs.com/package/@codecloud-dev/pdf-lib-plus"><img src="https://img.shields.io/npm/v/@codecloud-dev/pdf-lib-plus?style=flat-square&color=8a7bff&label=npm&logo=npm&logoColor=white" alt="npm: v1.21.0"></a>
   <a href="https://github.com/codecloud-dev/pdf-lib-plus/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/codecloud-dev/pdf-lib-plus/ci.yml?branch=master&style=flat-square&label=CI" alt="CI"></a>
   <a href="https://github.com/codecloud-dev/pdf-lib-plus/blob/master/LICENSE.md"><img src="https://img.shields.io/github/license/codecloud-dev/pdf-lib-plus?style=flat-square&color=37d5d3" alt="License"></a>
   <a href="https://github.com/codecloud-dev/pdf-lib-plus/stargazers"><img src="https://img.shields.io/github/stars/codecloud-dev/pdf-lib-plus?style=flat-square&color=ff7ac3" alt="Stars"></a>
@@ -55,6 +55,7 @@
 | 修了什么 | 日期解析 ReDoS、JPEG marker 越界/死循环、xref `/W` 宽度、解码流解压炸弹、SVG / JPEG 视图 / Error 原型链，以及 1.18.4 的 `removeField()` 悬空 `/Annots` 与 `PDFRef` / `PDFName` 弱引用池，见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/RELIABILITY.md](docs/RELIABILITY.md) |
 | 测试覆盖 | 74 套件 / **683 用例**，`typecheck` + `test` 全绿 |
 | 1.19.x 新能力 | EXIF 自动纠正、宽容加载诊断、带坐标文本层、搜索、真脱敏、原位替换、图片去重、增量保存、[本地 playground](apps/web/playground.html) |
+| 1.21.0 | 新增交互能力顾问：AcroForm/XFA/注释/附件/加密扫描、增量更新清单、CJK 子集与 SVG 路线提示，见 [CHANGELOG.md](CHANGELOG.md) |
 | 1.20.0 | 安全／迁移／可靠性文档收口与发布配置核验，运行时代码不变，见 [SECURITY.md](SECURITY.md) 与 [CHANGELOG.md](CHANGELOG.md) |
 | 中文文档 | [README.zh.md](README.zh.md) 有完整的中文安装、示例与工具链说明 |
 | 许可证 | MIT，保留原作者全部版权声明 |

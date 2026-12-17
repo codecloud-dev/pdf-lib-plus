@@ -8,6 +8,17 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 1.21.0 - 2026-12-11
+
+按 2026 年公开需求把「静默丢失」变成可测试的前置告警，新增 `pdfCapabilityAdvisor`：
+
+- `scanPdfFeatures()`：扫描 `/AcroForm`、`/XFA`、`/Annots`、`/EmbeddedFile`、`/Encrypt`，在 `copyPages`/merge 前提示字段变“死框”、注释与附件丢失、加密文档需外部工具。
+- `planIncrementalUpdate()`：把增量更新必须保留基类字节、复用对象号、`/Prev` 链与 `/ID` 重生成为可复用清单。
+- `assessCjkFont()` 与 `svgDrawingPlan()`：明确 CJK 子集风险与 SVG 转换路线，不伪装原生 SVG 支持。
+- 新增 `tests/api/pdfCapabilityAdvisor.spec.ts` 6 条测试。
+
+验证：`yarn jest --config jest.json --runInBand tests/api/pdfCapabilityAdvisor.spec.ts`、`yarn typecheck` 通过。
+
 ## 1.20.1 - 2026-12-10
 
 本版把此前「未发布」段的三处真实漏洞修复正式纳入版本，并补齐增量保存链的回归证据：

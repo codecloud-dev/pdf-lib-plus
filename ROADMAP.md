@@ -6,7 +6,7 @@
 
 ## 竞争格局（核实结论）
 
-| 能力 | cantoo | libpdf (Documenso) | pdf-lib-plus 1.20.1 |
+| 能力 | cantoo | libpdf (Documenso) | pdf-lib-plus 1.21.0 |
 | --- | --- | --- | --- |
 | 增量保存 | ✅ | ✅ | ✅ |
 | 加密 / PDF-A | ✅ | ✅ | ❌ |
@@ -39,6 +39,7 @@
 | 1.19.5 | `numberToString` 负指数精度 | ✅ | `tests/utils/numberToString.spec.ts` |
 | 1.20.0 | 安全／迁移／可靠性文档收口 + 发布配置核验 | ✅（文档与配置） | `SECURITY.md`、`docs/`、`CHANGELOG.md` |
 | 1.20.1 | 三处已复现漏洞纳入版本 + 连续增量保存链回归 | ✅ | `CHANGELOG.md`、`tests/api/incremental-chain.spec.ts` |
+| 1.21.0 | 交互能力顾问：copyPages 丢失字段/注释/附件前置告警、增量更新清单、CJK 子集与 SVG 路线 | ✅ | `src/api/pdfCapabilityAdvisor.ts`、`tests/api/pdfCapabilityAdvisor.spec.ts` |
 
 ## 后续（未宣称完成）
 
