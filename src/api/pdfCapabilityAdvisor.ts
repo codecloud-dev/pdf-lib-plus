@@ -11,6 +11,7 @@ export type PdfFeature =
   | 'annotations'
   | 'attachments'
   | 'encryption'
+  | 'signatures'
   | 'xfa';
 
 export type PdfProcessingRoute = 'direct' | 'sidecar' | 'external';
@@ -48,6 +49,7 @@ const FEATURE_PATTERNS: ReadonlyArray<[PdfFeature, RegExp]> = [
   ['annotations', /\/Annots\b/],
   ['attachments', /\/EmbeddedFile\b/],
   ['encryption', /\/Encrypt\b/],
+  ['signatures', /\/Sig\b|ByteRange\s*\[/],
   ['xfa', /\/XFA\b/],
 ];
 
@@ -91,9 +93,14 @@ export function scanPdfFeatures(input: Uint8Array | string): PdfFeatureScan {
   if (features.indexOf('encryption') >= 0) {
     warnings.push('源 PDF 含 /Encrypt；本章节能力不处理加密文档，需先解密或走外部工具。');
   }
+  if (features.indexOf('signatures') >= 0) {
+    warnings.push(
+      '源 PDF 含数字签名 /Sig 或 /ByteRange；任何重写都会使签名失效，保存后必须重新签署或改走外部签名工具。',
+    );
+  }
 
   const recommended: PdfProcessingRoute =
-    features.indexOf('encryption') >= 0
+    features.indexOf('encryption') >= 0 || features.indexOf('signatures') >= 0
       ? 'external'
       : features.length === 0
         ? 'direct'

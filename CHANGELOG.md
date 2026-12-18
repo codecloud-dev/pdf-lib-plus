@@ -8,6 +8,12 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 1.21.1 - 2026-12-18
+
+- `scanPdfFeatures()` 新增 `signatures` 特征，识别 `/Sig` 与 `/ByteRange`，并在重写前明确告警「签名会失效、必须重新签署或走外部工具」。
+- 含数字签名的文档处理路线改为 `external`，避免把签名文档静默送进会破坏签名的直接改写路径。
+- 新增 `tests/api/pdfCapabilityAdvisor.spec.ts` 数字签名回归断言。
+
 ## 1.21.0 - 2026-12-11
 
 按 2026 年公开需求把「静默丢失」变成可测试的前置告警，新增 `pdfCapabilityAdvisor`：
