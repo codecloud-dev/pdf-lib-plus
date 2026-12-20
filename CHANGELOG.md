@@ -8,6 +8,10 @@ API and the original MIT license. The upstream project has not published a
 release since 2022, so this fork begins by closing the security issues that
 were reported upstream but never fixed in a release.
 
+## 1.21.1.0001 - 2026-12-20
+
+- 新增 `docs/edge-pdf.md`：梳理端侧 / 离线 PDF 处理的隐私本地化路线（`pdfCapabilityAdvisor` 前置告警、字节级脱敏、签名文档 external 化）与已落地的可靠性修复清单，附端侧工程建议。
+
 ## 1.21.1 - 2026-12-18
 
 - `scanPdfFeatures()` 新增 `signatures` 特征，识别 `/Sig` 与 `/ByteRange`，并在重写前明确告警「签名会失效、必须重新签署或走外部工具」。
